@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Upload &amp; Review Center — sample data</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#fff8f0;color:#111}main{max-width:1000px;margin:auto;padding:24px}
+h1{font-size:42px;line-height:1.05;margin:8px 0}.accent{color:#d92323}
+.card{background:#fff;border:2px solid #111;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:bold;margin:12px 0 4px}input,select,button{font:inherit;padding:10px;border:2px solid #111;border-radius:8px}
+button{background:#d92323;color:#fff;font-weight:bold;cursor:pointer;margin:4px 4px 4px 0}
+button.secondary{background:#111}button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #111;outline-offset:2px}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #999;padding:10px;text-align:left;vertical-align:top}
+.badge{font-weight:bold}.alert{border:3px solid #d92323;background:#fff;padding:12px;border-radius:10px}
+</style></head><body><main>
+<p><strong>Sample data only</strong> — uploads record file metadata, never real documents.</p>
+<h1>Document Upload<br>&amp; <span class="accent">Review Center</span></h1>
+<p id="summary" aria-live="polite">Loading queue…</p>
+<div id="errors"></div>
+<section class="card" aria-labelledby="up"><h2 id="up">Upload a sample document</h2>
+<form id="uploadForm">
+<label for="file">Choose a file (PDF, PNG, or JPG, max 10 MB — only name and size are used)</label>
+<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg">
+<label for="category">Category</label><select id="category"></select>
+<label for="policyRef">Sample policy reference</label><input id="policyRef" value="POL-SAMPLE-101">
+<label for="uploadedBy">Uploaded by (sample name)</label><input id="uploadedBy" value="Sample Customer A">
+<p><button type="submit">Upload document</button></p></form></section>
+<section class="card" aria-labelledby="q"><h2 id="q">Review queue</h2>
+<label for="statusFilter">Status filter</label><select id="statusFilter"><option value="">All statuses</option></select>
+<label for="search">Search ID, file, policy, or uploader</label><input id="search" type="search">
+<button class="secondary" id="searchBtn" type="button">Search</button>
+<table><caption>Status is shown in text, never by color alone. History shows every review step.</caption>
+<thead><tr><th>ID</th><th>File</th><th>Category / policy</th><th>Status &amp; history</th><th>Reviewer actions</th></tr></thead>
+<tbody id="rows"></tbody></table></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showErrors(errors){const list=Object.values(errors||{});$("errors").innerHTML=list.length?`<div class="alert" role="alert" tabindex="-1" id="errBox"><h2>Please fix:</h2><ul>${list.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`:"";if(list.length)$("errBox").focus();}
+function actions(d){
+ if(d.status==="Uploaded")return `<button data-review="In Review" data-id="${d.id}">Start review</button>`;
+ if(d.status==="In Review")return `<button data-review="Approved" data-id="${d.id}">Approve</button><button data-review="Needs Info" data-id="${d.id}">Needs info</button><button data-review="Rejected" data-id="${d.id}">Reject</button>`;
+ if(d.status==="Needs Info")return `<button data-review="Uploaded" data-id="${d.id}">Mark re-uploaded</button>`;
+ return "Final — no actions";
+}
+async function load(){
+ const p=new URLSearchParams(); if($("statusFilter").value)p.set("status",$("statusFilter").value); if($("search").value)p.set("q",$("search").value);
+ const data=await (await fetch("/api/documents?"+p)).json(); const s=data.summary;
+ $("summary").textContent=`${s.total} documents · ${s.queue} in queue (Uploaded + In Review) · ${s.needsAttention} need info · ${s.approvedRate}% approved`;
+ $("rows").innerHTML=data.documents.map(d=>`<tr><td>${d.id}<br>${esc(d.uploadedAt)}</td><td><strong>${esc(d.fileName)}</strong><br>${(d.sizeBytes/1024).toFixed(0)} KB · ${esc(d.uploadedBy)}</td><td>${esc(d.category)}<br>${esc(d.policyRef)}</td><td><span class="badge">${esc(d.status)}</span>${d.reviewerNote?` — ${esc(d.reviewerNote)}`:""}<br><small>${d.history.map(h=>`${esc(h.at)}: ${esc(h.status)}`).join(" → ")}</small></td><td>${actions(d)}</td></tr>`).join("")||`<tr><td colspan="5">No documents match.</td></tr>`;
+ document.querySelectorAll("[data-review]").forEach(b=>b.onclick=async()=>{
+   const next=b.dataset.review; let note="";
+   if(["Needs Info","Rejected"].includes(next)){note=prompt(`Reviewer note for ${next} (required):`)||"";}
+   const res=await fetch(`/api/documents/${b.dataset.id}/review`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:next,note})});
+   const out=await res.json(); if(!res.ok)return showErrors(out.errors); showErrors({}); load();
+ });
+}
+$("uploadForm").onsubmit=async e=>{e.preventDefault();const f=$("file").files[0];
+ const payload={fileName:f?f.name:"",sizeBytes:f?f.size:0,category:$("category").value,policyRef:$("policyRef").value,uploadedBy:$("uploadedBy").value};
+ const res=await fetch("/api/documents",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const out=await res.json(); if(!res.ok)return showErrors(out.errors); showErrors({}); $("file").value=""; load();};
+$("statusFilter").onchange=load; $("searchBtn").onclick=load;
+(async()=>{const meta=await (await fetch("/api/meta")).json();
+ $("category").innerHTML=meta.categories.map(c=>`<option>${esc(c)}</option>`).join("");
+ $("statusFilter").innerHTML=`<option value="">All statuses</option>`+meta.statuses.map(s=>`<option>${esc(s)}</option>`).join("");
+ load();})();
+</script></body></html>
