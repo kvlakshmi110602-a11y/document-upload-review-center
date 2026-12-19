@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="300" viewBox="0 0 980 300" role="img" aria-label="Document upload and review flow">
+<rect width="980" height="300" fill="#fff8f0"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#111"/></marker></defs>
+<g font-family="Arial,sans-serif" font-size="15" fill="#111">
+<rect x="20" y="90" width="190" height="110" rx="12" fill="#111"/><text x="115" y="130" text-anchor="middle" fill="#fff" font-weight="bold">Upload UI</text><text x="115" y="155" text-anchor="middle" fill="#fff">React + TypeScript</text><text x="115" y="178" text-anchor="middle" fill="#fff">file metadata only</text>
+<rect x="275" y="90" width="190" height="110" rx="12" fill="#d92323"/><text x="370" y="130" text-anchor="middle" fill="#fff" font-weight="bold">Validation</text><text x="370" y="155" text-anchor="middle" fill="#fff">type · size · category</text><text x="370" y="178" text-anchor="middle" fill="#fff">sample policy ref</text>
+<rect x="530" y="90" width="190" height="110" rx="12" fill="#111"/><text x="625" y="130" text-anchor="middle" fill="#fff" font-weight="bold">Review Queue</text><text x="625" y="155" text-anchor="middle" fill="#fff">Uploaded → In Review</text><text x="625" y="178" text-anchor="middle" fill="#fff">status state machine</text>
+<rect x="785" y="40" width="175" height="80" rx="12" fill="#fff" stroke="#111" stroke-width="2"/><text x="872" y="75" text-anchor="middle" font-weight="bold">Approved</text><text x="872" y="98" text-anchor="middle">final</text>
+<rect x="785" y="140" width="175" height="80" rx="12" fill="#fff" stroke="#d92323" stroke-width="2"/><text x="872" y="172" text-anchor="middle" font-weight="bold">Needs Info</text><text x="872" y="195" text-anchor="middle">note required → re-upload</text>
+<rect x="785" y="235" width="175" height="55" rx="12" fill="#fff" stroke="#111" stroke-width="2"/><text x="872" y="268" text-anchor="middle" font-weight="bold">Rejected (note req.)</text>
+<path d="M210 145 H265" stroke="#111" stroke-width="3" marker-end="url(#a)"/>
+<path d="M465 145 H520" stroke="#111" stroke-width="3" marker-end="url(#a)"/>
+<path d="M720 120 L775 85" stroke="#111" stroke-width="3" marker-end="url(#a)"/>
+<path d="M720 150 H775" stroke="#111" stroke-width="3" marker-end="url(#a)"/>
+<path d="M720 180 L775 255" stroke="#111" stroke-width="3" marker-end="url(#a)"/>
+<text x="490" y="40" text-anchor="middle" font-size="20" font-weight="bold">Document Upload &amp; Review Center — sample data only</text>
+<text x="490" y="282" text-anchor="middle">Node.js REST API · shared logic in lib/documents.js · automated tests</text>
+</g></svg>
