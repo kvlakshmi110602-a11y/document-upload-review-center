@@ -1,0 +1,17 @@
+{
+  "name": "document-upload-review-center",
+  "version": "1.0.0",
+  "description": "Accessible document upload & review center \u2014 React/TypeScript + Node.js REST API, upload validation, review queue and status workflow with sample data only.",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/documents.test.js"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "typescript": "^5.5.0"
+  }
+}
